@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>เขียนโปรแกรมสั่งโลกจริง</title>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    * { 
+      box-sizing: border-box; 
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: 'Kanit', sans-serif;
+      background: linear-gradient(135deg, #e3f2fd, #bbdefb, #90caf9);
+      background-size: 400% 400%;
+      animation: gradientBG 15s ease infinite;
+      padding: 0;
+      margin: 0;
+      text-align: center;
+      color: #333;
+      position: relative;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    
+    @keyframes gradientBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    
+    .header {
+      background: linear-gradient(135deg, #1a73e8, #34a853);
+      padding: 30px 20px;
+      color: white;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+    
+    .header::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: url('https://images.unsplash.com/photo-1550745165-9bc0b2527269?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80') no-repeat center;
+      background-size: cover;
+      opacity: 0.2;
+      z-index: 0;
+    }
+    
+    .header-content {
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    h1 { 
+      color: #fff; 
+      font-size: 3.2rem; 
+      margin-bottom: 0.5em; 
+      text-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+      animation: fadeInDown 1s ease;
+    }
+    
+    .subtitle {
+      font-size: 1.4rem; 
+      color: #f0f0f0; 
+      margin-bottom: 20px; 
+      animation: fadeInUp 1s ease;
+    }
+    
+    .announcement {
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 15px;
+      padding: 15px;
+      margin: 20px auto;
+      max-width: 800px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      border-left: 5px solid #1a73e8;
+      animation: slideIn 1s ease;
+    }
+    
+    .announcement h3 {
+      color: #1a73e8;
+      margin-bottom: 10px;
+    }
+    
+    .announcement p {
+      color: #555;
+      font-size: 1rem;
+    }
+    
+    .recommendations {
+      margin: 30px auto;
+      max-width: 1200px;
+      padding: 0 20px;
+    }
+    
+    .recommendations h2 {
+      color: #1a73e8;
+      margin-bottom: 20px;
+      font-size: 1.8rem;
+    }
+    
+    .recommendation-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+    
+    .recommendation-card {
+      background: white;
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      border-top: 4px solid #1a73e8;
+    }
+    
+    .recommendation-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 25px rgba(0,0,0,0.15);
+    }
+    
+    .recommendation-card h4 {
+      color: #1a73e8;
+      margin-bottom: 10px;
+    }
+    
+    .recommendation-card p {
+      color: #666;
+      font-size: 0.95rem;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+      padding: 20px;
+    }
+    
+    .lesson-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 30px;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 15px;
+      animation: fadeIn 1.5s ease;
+    }
+    
+    .lesson {
+      background: white;
+      border-radius: 20px;
+      padding: 30px 20px;
+      box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.4s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #333;
+      position: relative;
+      overflow: hidden;
+      height: 240px;
+      border-top: 5px solid #1a73e8;
+    }
+    
+    .lesson::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 5px;
+      background: linear-gradient(90deg, #1a73e8, #34a853, #fbbc05, #ea4335);
+      transform: translateX(-100%);
+      transition: transform 0.5s ease;
+    }
+    
+    .lesson:hover::before {
+      transform: translateX(0);
+    }
+    
+    .lesson img {
+      width: 90px;
+      height: 90px;
+      object-fit: contain;
+      margin-bottom: 15px;
+      transition: transform 0.3s ease;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));
+    }
+    
+    .lesson:hover {
+      transform: translateY(-12px) scale(1.03);
+      box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+    }
+    
+    .lesson:hover img {
+      transform: rotate(15deg) scale(1.15);
+    }
+    
+    .lesson-title {
+      font-size: 1.2rem;
+      text-align: center;
+      line-height: 1.4;
+    }
+    
+    .lesson-number {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background: #1a73e8;
+      color: white;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+    }
+    
+    a { 
+      text-decoration: none; 
+      color: inherit;
+    }
+    
+    .floating-shapes {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      overflow: hidden;
+      z-index: 0;
+    }
+    
+    .shape {
+      position: absolute;
+      opacity: 0.1;
+      animation: float 20s infinite linear;
+    }
+    
+    .shape:nth-child(1) {
+      left: 10%;
+      top: 20%;
+      width: 80px;
+      height: 80px;
+      background: #1a73e8;
+      border-radius: 50%;
+      animation-duration: 22s;
+    }
+    
+    .shape:nth-child(2) {
+      left: 70%;
+      top: 60%;
+      width: 120px;
+      height: 120px;
+      background: #34a853;
+      clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+      animation-duration: 25s;
+    }
+    
+    .shape:nth-child(3) {
+      left: 40%;
+      top: 80%;
+      width: 100px;
+      height: 100px;
+      background: #fbbc05;
+      transform: rotate(45deg);
+      animation-duration: 18s;
+    }
+    
+    @keyframes float {
+      0% {
+        transform: translateY(0) rotate(0deg);
+      }
+      50% {
+        transform: translateY(-100px) rotate(180deg);
+      }
+      100% {
+        transform: translateY(0) rotate(360deg);
+      }
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    
+    @keyframes fadeInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateX(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+    
+    .footer {
+      margin-top: 60px;
+      font-size: 1rem;
+      color: #555;
+      animation: fadeIn 2s ease;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: 15px;
+      max-width: 800px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    
+    /* Loading Screen Styles */
+    .loading-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #e3f2fd, #bbdefb, #90caf9);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.5s, visibility 0.5s;
+    }
+    
+    .loading-screen.active {
+      opacity: 1;
+      visibility: visible;
+    }
+    
+    .loader {
+      width: 80px;
+      height: 80px;
+      border: 8px solid rgba(26, 115, 232, 0.3);
+      border-radius: 50%;
+      border-top-color: #1a73e8;
+      animation: spin 1s ease-in-out infinite;
+      margin-bottom: 20px;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    .loading-text {
+      color: #1a73e8;
+      font-size: 1.5rem;
+      font-weight: bold;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+    }
+    
+    /* Particle Background */
+    .particles {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      z-index: 0;
+    }
+    
+    .particle {
+      position: absolute;
+      background: rgba(26, 115, 232, 0.4);
+      border-radius: 50%;
+      pointer-events: none;
+      animation: particleFloat linear infinite;
+    }
+    
+    @keyframes particleFloat {
+      from {
+        transform: translateY(100vh) scale(0);
+      }
+      to {
+        transform: translateY(-100px) scale(1);
+      }
+    }
+    
+    /* Back button */
+    .back-button {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: #1a73e8;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 60px;
+      height: 60px;
+      font-size: 1.5rem;
+      cursor: pointer;
+      box-shadow: 0 5px 15px rgba(26, 115, 232, 0.3);
+      transition: all 0.3s ease;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .back-button:hover {
+      background: #155ab6;
+      transform: translateY(-5px);
+      box-shadow: 0 8px 20px rgba(26, 115, 232, 0.4);
+    }
+    
+    /* Ripple effect */
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(26, 115, 232, 0.5);
+      transform: scale(0);
+      animation: ripple-animation 0.6s linear;
+      pointer-events: none;
+    }
+    
+    @keyframes ripple-animation {
+      to {
+        transform: scale(4);
+        opacity: 0;
+      }
+    }
+    
+    /* Glowing effect for lesson cards */
+    .lesson::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at center, rgba(26,115,232,0.1) 0%, rgba(26,115,232,0) 70%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+    
+    .lesson:hover::after {
+      opacity: 1;
+    }
+    
+    @media (max-width: 768px) {
+      h1 { font-size: 2.5rem; }
+      .subtitle { font-size: 1.2rem; }
+      .lesson { padding: 20px 15px; height: 220px; }
+      .lesson img { width: 70px; height: 70px; }
+      .lesson-title { font-size: 1rem; }
+      .lesson-grid { gap: 20px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+      .back-button { bottom: 20px; right: 20px; width: 50px; height: 50px; font-size: 1.2rem; }
+      .header { padding: 20px 15px; }
+      .announcement { margin: 15px auto; }
+    }
+    
+    @media (max-width: 480px) {
+      h1 { font-size: 2rem; }
+      .subtitle { font-size: 1.1rem; }
+      .lesson { height: 200px; padding: 15px; }
+      .lesson img { width: 60px; height: 60px; }
+      .lesson-title { font-size: 0.9rem; }
+      .lesson-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+      .recommendation-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="loading-screen" id="loadingScreen">
+    <div class="loader"></div>
+    <div class="loading-text">กำลังโหลดบทเรียน...</div>
+  </div>
+  
+  <div class="particles" id="particles"></div>
+  
+  <div class="floating-shapes">
+    <div class="shape"></div>
+    <div class="shape"></div>
+    <div class="shape"></div>
+  </div>
+  
+  <div class="header">
+    <div class="header-content">
+      <h1>🚀 เขียนโปรแกรมสั่งโลกจริง</h1>
+      <p class="subtitle">เลือกบทเรียนที่คุณอยากเริ่มได้เลย!</p>
+      
+      <div class="announcement">
+        <h3><i class="fas fa-bullhorn"></i> ประกาศ</h3>
+        <p>เราได้อัปเดตบทเรียนใหม่ล่าสุด! ตอนนี้คุณสามารถเรียนรู้การสร้างโปรเจกต์ Smart Plant ได้แล้ววันนี้</p>
+      </div>
+    </div>
+  </div>
+  
+  <div class="recommendations">
+    <h2><i class="fas fa-star"></i> บทเรียนแนะนำ</h2>
+    <div class="recommendation-grid">
+      <div class="recommendation-card">
+        <h4>สำหรับผู้เริ่มต้น</h4>
+        <p>บทที่ 1: รู้จัก IoT และ ESP32 - เหมาะสำหรับผู้ที่ยังไม่เคยเขียนโปรแกรมมาก่อน</p>
+      </div>
+      <div class="recommendation-card">
+        <h4>สำหรับผู้ที่มีพื้นฐาน</h4>
+        <p>บทที่ 5: เชื่อมต่อ WiFi - เรียนรู้การเชื่อมต่ออุปกรณ์กับเครือข่ายอินเทอร์เน็ต</p>
+      </div>
+      <div class="recommendation-card">
+        <h4>สำหรับผู้ที่ต้องการท้าทาย</h4>
+        <p>บทที่ 15: โปรเจกต์ Smart Plant - สร้างระบบดูแลพืชอัตโนมัติที่สมบูรณ์</p>
+      </div>
+    </div>
+  </div>
+  
+  <div class="container">
+    <div class="lesson-grid">
+      <a href="บทที่1/บทที่1.html" class="lesson-link">
+        <div class="lesson">
+          <div class="lesson-number">1</div>
+          <img src="https://cdn-icons-png.flaticon.com/512/3208/3208684.png" alt="บทที่ 1">
+          <div class="lesson-title">รู้จัก IoT และ ESP32</div>
+        </div>
+      </a>
+      
+      <a href="บทที่2/บทที่2.html" class="lesson-link">
+        <div class="lesson">
+          <div class="lesson-number">2</div>
+          <img src="https://cdn-icons-png.flaticon.com/512/6148/6148588.png" alt="บทที่ 2">
+          <div class="lesson-title">โค้ดเปิด/ปิด LED</div>
+        </div>
+      </a>
+      
+      <a href="บทที่3/บทที่3.html" class="lesson-link">
+        <div class="lesson">
+          <div class="lesson-number">3</div>
+          <img src="https://cdn-icons-png.flaticon.com/512/4147/4147952.png" alt="บทที่ 3">
+          <div class="lesson-title">อ่านค่าจาก LDR</div>
+        </div>
+      </a>
+      
+      <a href="บทที่4/บทที่4.html" class="lesson-link">
+        <div class="lesson">
+          <div class="lesson-number">4</div>
+          <img src="https://cdn-icons-png.flaticon.com/512/4150/4150896.png" alt="บทที่ 4">
+          <div class="lesson-title">วัดอุณหภูมิ/ความชื้น</div>
+        </div>
+      </a>
+      
+      <a href="บทที่5/บทที่5.html" class="lesson-link">
+        <div class="lesson">
+          <div class="lesson-number">5</div>
+          <img src="https://cdn-icons-png.flaticon.com/512/3099/3099758.png" alt="บทที่ 5">
+          <div class="lesson-title">การใช้งานจอแสดงผล OLED</div>
+        </div>
+      </a>
+      
+      <a href="บทที่6/บทที่6.html" class="lesson-link">
+        <div class="lesson">
+          <div class="lesson-number">6</div>
+          <img src="https://cdn-icons-png.flaticon.com/512/2659/2659360.png" alt="บทที่ 6">
+          <div class="lesson-title">ส่งข้อมูลขึ้นเว็บ</div>
+        </div>
+      </a>
+      
+      <a href="บทที่7/บทที่7.html" class="lesson-link">
+        <div class="lesson">
+          <div class="lesson-number">7</div>
+          <img src="https://cdn-icons-png.flaticon.com/512/2638/2638707.png" alt="บทที่ 7">
+          <div class="lesson-title">การรับค่าผ่านเว็บ</div>
+        </div>
+      </a>
+      
+      <a href="บทที่8/บทที่8.html" class="lesson-link">
+        <div class="lesson">
+          <div class="lesson-number">8</div>
+          <img src="https://cdn-icons-png.flaticon.com/512/3208/3208684.png" alt="บทที่ 8">
+          <div class="lesson-title">ควบคุม LED ผ่านเว็บ</div>
+        </div>
+      </a>
+      
+      <a href="บทที่9/บทที่9.html" class="lesson-link">
+        <div class="lesson">
+          <div class="lesson-number">9</div>
+          <img src="https://cdn-icons-png.flaticon.com/512/2638/2638707.png" alt="บทที่ 9">
+          <div class="lesson-title">สร้างกราฟ Real-time</div>
+        </div>
+      </a>
+      
+      <a href="บทที่10/บทที่10.html" class="lesson-link">
+        <div class="lesson">
+          <div class="lesson-number">10</div>
+          <img src="https://cdn-icons-png.flaticon.com/512/3208/3208684.png" alt="บทที่ 10">
+          <div class="lesson-title">ควบคุมหลายอุปกรณ์</div>
+        </div>
+      </a>
+      
+      <a href="บทที่11/บทที่11.html" class="lesson-link">
+        <div class="lesson">
+          <div class="lesson-number">11</div>
+          <img src="https://cdn-icons-png.flaticon.com/512/3208/3208684.png" alt="บทที่ 11">
+          <div class="lesson-title">PIR Sensor ตรวจจับคน</div>
+        </div>
+      </a>
+      
+      <a href="บทที่12/บทที่12.html" class="lesson-link">
+        <div class="lesson">
+          <div class="lesson-number">12</div>
+          <img src="https://cdn-icons-png.flaticon.com/512/3208/3208684.png" alt="บทที่ 12">
+          <div class="lesson-title">แจ้งเตือน LINE Notify</div>
+        </div>
+      </a>
+      
+      <a href="บทที่13/บทที่13.html" class="lesson-link">
+        <div class="lesson">
+          <div class="lesson-number">13</div>
+          <img src="https://cdn-icons-png.flaticon.com/512/3208/3208684.png" alt="บทที่ 13">
+          <div class="lesson-title">เชื่อม Blynk App</div>
+        </div>
+      </a>
+      
+      <a href="บทที่14/บทที่14.html" class="lesson-link">
+        <div class="lesson">
+          <div class="lesson-number">14</div>
+          <img src="https://cdn-icons-png.flaticon.com/512/3208/3208684.png" alt="บทที่ 14">
+          <div class="lesson-title">สั่งด้วยเสียง Google</div>
+        </div>
+      </a>
+      
+      <a href="บทที่15/บทที่15.html" class="lesson-link">
+        <div class="lesson">
+          <div class="lesson-number">15</div>
+          <img src="https://cdn-icons-png.flaticon.com/512/3208/3208684.png" alt="บทที่ 15">
+          <div class="lesson-title">โปรเจกต์ Smart Plant</div>
+        </div>
+      </a>
+    </div>
+    
+    <div class="footer">
+      <p>© 2023 เขียนโปรแกรมสั่งโลกจริง | พัฒนาทักษะ IoT ของคุณวันนี้</p>
+    </div>
+  </div>
+  
+  <button class="back-button" id="backButton" title="กลับสู่หน้าแรก">
+    <i class="fas fa-home"></i>
+  </button>
+
+  <script>
+    // Create floating particles
+    function createParticles() {
+      const particlesContainer = document.getElementById('particles');
+      const particleCount = 30;
+      
+      for (let i = 0; i < particleCount; i++) {
+        const particle = document.createElement('div');
+        particle.classList.add('particle');
+        
+        // Random size between 3px and 8px
+        const size = Math.random() * 5 + 3;
+        particle.style.width = `${size}px`;
+        particle.style.height = `${size}px`;
+        
+        // Random position
+        particle.style.left = `${Math.random() * 100}%`;
+        
+        // Random animation duration between 10s and 20s
+        const duration = Math.random() * 10 + 10;
+        particle.style.animationDuration = `${duration}s`;
+        
+        // Random delay
+        particle.style.animationDelay = `${Math.random() * 5}s`;
+        
+        particlesContainer.appendChild(particle);
+      }
+    }
+    
+    // Initialize particles when page loads
+    window.addEventListener('load', createParticles);
+    
+    // Loading screen functionality
+    const loadingScreen = document.getElementById('loadingScreen');
+    const lessonLinks = document.querySelectorAll('.lesson-link');
+    
+    lessonLinks.forEach(link => {
+      link.addEventListener('click', function(e) {
+        e.preventDefault();
+        const href = this.getAttribute('href');
+        
+        // Show loading screen
+        loadingScreen.classList.add('active');
+        
+        // Simulate loading time (you can adjust this)
+        setTimeout(() => {
+          // Navigate to the lesson page
+          window.location.href = href;
+        }, 1500);
+      });
+    });
+    
+    // Back button functionality
+    const backButton = document.getElementById('backButton');
+    backButton.addEventListener('click', function() {
+      window.location.href = 'index.html'; // Change this to your home page URL
+    });
+    
+    // Ripple effect on lesson cards
+    const lessons = document.querySelectorAll('.lesson');
+    
+    lessons.forEach(lesson => {
+      lesson.addEventListener('click', function(e) {
+        const ripple = document.createElement('span');
+        ripple.classList.add('ripple');
+        
+        const rect = this.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        const x = e.clientX - rect.left - size / 2;
+        const y = e.clientY - rect.top - size / 2;
+        
+        ripple.style.width = ripple.style.height = size + 'px';
+        ripple.style.left = x + 'px';
+        ripple.style.top = y + 'px';
+        
+        this.appendChild(ripple);
+        
+        setTimeout(() => {
+          ripple.remove();
+        }, 600);
+      });
+    });
+    
+    // Add entrance animation to lesson cards
+    const observerOptions = {
+      threshold: 0.1,
+      rootMargin: '0px 0px -50px 0px'
+    };
+    
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.animation = 'fadeInUp 0.6s ease forwards';
+          observer.unobserve(entry.target);
+        }
+      });
+    }, observerOptions);
+    
+    lessons.forEach(lesson => {
+      lesson.style.opacity = '0';
+      lesson.style.transform = 'translateY(20px)';
+      observer.observe(lesson);
+    });
+  </script>
+</body>
+</html>
